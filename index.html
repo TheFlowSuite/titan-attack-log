@@ -88,6 +88,45 @@
   :root[data-theme="light"] .theme-toggle .icon-sun { display: none; }
   :root[data-theme="light"] .theme-toggle .icon-moon { display: block; }
 
+  .lang-wrap {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    color: var(--neon-cyan);
+  }
+  .lang-wrap svg {
+    position: absolute;
+    left: 13px;
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+  }
+  .lang-select {
+    appearance: none;
+    -webkit-appearance: none;
+    height: 42px;
+    padding: 0 30px 0 38px;
+    border-radius: 21px;
+    border: 1px solid var(--border);
+    background-color: var(--panel);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 0 12px -3px var(--neon-cyan);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'><path d='M1 1l4 4 4-4' fill='none' stroke='%2300e5ff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    transition: box-shadow .2s ease, border-color .2s ease;
+  }
+  .lang-select:hover, .lang-select:focus { border-color: var(--neon-cyan); outline: none; }
+  .lang-select option { background: var(--panel); color: var(--text); }
+  @media (max-width: 560px) { header { padding-top: 54px !important; } }
+
   header { text-align: center; margin-bottom: 22px; padding-top: 4px; }
   h1 {
     font-family: 'Orbitron', sans-serif;
@@ -456,27 +495,32 @@
     <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
   </button>
 
+  <div class="lang-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="2" y1="12" x2="22" y2="12"></line><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path></svg>
+    <select class="lang-select" id="langSelect" aria-label="Language" title="Language"></select>
+  </div>
+
   <header>
     <h1>Titan Attack Log</h1>
-    <p class="subtitle">Click the titans you're up against &mdash; we'll show you the comp that beat them</p>
+    <p class="subtitle" data-i18n="subtitle">Click the titans you're up against &mdash; we'll show you the comp that beat them</p>
   </header>
 
   <section class="block">
     <div class="block-title">
       <span id="pickerLabel">Pick up to 5 titans</span>
-      <button class="clear-btn" id="clearBtn" style="display:none;">clear selection</button>
+      <button class="clear-btn" id="clearBtn" style="display:none;" data-i18n="clear">clear selection</button>
     </div>
     <div class="selected-tray" id="selectedTray"></div>
   </section>
 
   <section class="block">
-    <div class="block-title">Titan Roster</div>
+    <div class="block-title" data-i18n="roster">Titan Roster</div>
     <div class="picker-grid" id="pickerGrid"></div>
   </section>
 
   <div id="results"></div>
 
-  <p class="footer-note">This is for attack planning only and isn't a guarantee of victory &mdash; train your titans and check the bot when you can.</p>
+  <p class="footer-note" data-i18n="footer">This is for attack planning only and isn't a guarantee of victory &mdash; train your titans and check the bot when you can.</p>
 </div>
 
 <script>
@@ -630,6 +674,530 @@ const MATCHUPS = [
   { enemy: ["Solaris","Metida","Alecto","Rigel","Eden"], mine: ["Amon","Solaris","Rigel","Iyari","Lumira"], enemy_power: [142407,148417,128138,166079,141775], mine_power: [158690,148410,166079,158558,100335], win_count: 1, total_count: 1, win_ratio: 100, median_win_power_diff: 5256, median_loss_power_diff: null, battle_type: "Guild War", defense_power_low: 726816, defense_power_high: 726816, source_format: "victory_stats", submitted_by: "shoopSAUCE" },
 ];
 
+// ---------- language / translations ----------
+// Titan names are left exactly as they appear in the game screenshots.
+const LANGS = [
+  ['en', 'English'], ['es', 'Espa\u00f1ol'], ['pt', 'Portugu\u00eas'], ['fr', 'Fran\u00e7ais'], ['de', 'Deutsch'],
+  ['it', 'Italiano'], ['ru', '\u0420\u0443\u0441\u0441\u043a\u0438\u0439'], ['uk', '\u0423\u043a\u0440\u0430\u0457\u043d\u0441\u044c\u043a\u0430'],
+  ['pl', 'Polski'], ['tr', 'T\u00fcrk\u00e7e']
+];
+const I18N = {
+  en: {
+    subtitle: "Click the titans you're up against \u2014 we'll show you the comp that beat them",
+    pick: "Pick up to 5 titans ({n}/5 selected)",
+    clear: "clear selection",
+    roster: "Titan Roster",
+    emptyTray: "No titans selected yet \u2014 tap the roster below",
+    remove: "Remove {name}",
+    noIcon: "{name} (no icon yet)",
+    footer: "This is for attack planning only and isn't a guarantee of victory \u2014 train your titans and check the bot when you can.",
+    themeToggle: "Toggle light/dark mode",
+    langLabel: "Language",
+    sampleSize: "Sample size",
+    winsRatio: "{w}/{t} wins ({p}%)",
+    oneLoggedWin: "1 logged win",
+    medianDiffWins: "Median power diff (wins)",
+    powerDiff: "Power diff",
+    medianDiffLosses: "Median power diff (losses)",
+    defensePower: "Defense power",
+    community: "Community feedback",
+    loggedWins: { one: "{n} logged win", other: "{n} logged wins" },
+    exactMatch: "\u2713 Exact match",
+    closeMatch: "\u2248 Close match (4/5)",
+    closeNote: "Not exact \u2014 1 titan different. This defense runs <b>{def}</b> where you have <b>{yours}</b> selected.",
+    titanDefense: "Titan Defense",
+    winningAttack: "Winning Attack",
+    winningAttacks: "Winning Attacks",
+    beatenBy: "beaten by",
+    resultsCount: { one: "{n} result", other: "{n} results" },
+    strongestFirst: "strongest defense first",
+    recentFirst: "most recent first",
+    rankStrongest: "strongest defense",
+    rankRecent: "most recent",
+    caveatSingle: "Power diff is how far above/below the defense's total power the attackers were \u2014 positive means stronger. Treat this as a lead, not a guarantee, especially on a small sample size.",
+    caveatMulti: "Power diff is how far above/below that encounter's defense power the attackers were \u2014 positive means stronger. Treat this as a lead, not a guarantee, especially on a small sample size.",
+    sortLabel: "Sort:",
+    sortStrongest: "Strongest defense",
+    sortRecent: "Most recent",
+    noteStrongest: "Highest total defense power first",
+    noteRecent: "Newest logged win first \u2014 useful after balance changes",
+    showLabel: "Show:",
+    filterLogged: "Logged wins ({n})",
+    filterCommunity: "Community feedback ({n})",
+    filterAll: "All ({n})",
+    closeSection: "No exact match logged yet. Here's the closest thing we've got \u2014 defenses that match 4 of your 5 selected titans:",
+    pickMore: { one: "Pick {n} more titan to check for an exact match.", other: "Pick {n} more titans to check for an exact match." },
+    noWin: "No logged win for this exact lineup yet. Send Claude the screenshot once you win, and it'll get added."
+  },
+  es: {
+    subtitle: "Toca los titanes a los que te enfrentas y te mostraremos la composici\u00f3n que los derrot\u00f3",
+    pick: "Elige hasta 5 titanes ({n}/5 seleccionados)",
+    clear: "borrar selecci\u00f3n",
+    roster: "Lista de titanes",
+    emptyTray: "A\u00fan no hay titanes seleccionados \u2014 toca la lista de abajo",
+    remove: "Quitar a {name}",
+    noIcon: "{name} (a\u00fan sin icono)",
+    footer: "Esto es solo para planificar ataques y no garantiza la victoria \u2014 entrena a tus titanes y consulta el bot cuando puedas.",
+    themeToggle: "Cambiar modo claro/oscuro",
+    langLabel: "Idioma",
+    sampleSize: "Tama\u00f1o de la muestra",
+    winsRatio: "{w}/{t} victorias ({p}%)",
+    oneLoggedWin: "1 victoria registrada",
+    medianDiffWins: "Dif. de poder mediana (victorias)",
+    powerDiff: "Dif. de poder",
+    medianDiffLosses: "Dif. de poder mediana (derrotas)",
+    defensePower: "Poder de la defensa",
+    community: "Comentarios de la comunidad",
+    loggedWins: { one: "{n} victoria registrada", other: "{n} victorias registradas" },
+    exactMatch: "\u2713 Coincidencia exacta",
+    closeMatch: "\u2248 Coincidencia cercana (4/5)",
+    closeNote: "No es exacta \u2014 1 tit\u00e1n distinto. Esta defensa usa a <b>{def}</b> donde t\u00fa tienes seleccionado a <b>{yours}</b>.",
+    titanDefense: "Defensa de titanes",
+    winningAttack: "Ataque ganador",
+    winningAttacks: "Ataques ganadores",
+    beatenBy: "derrotada por",
+    resultsCount: { one: "{n} resultado", other: "{n} resultados" },
+    strongestFirst: "defensa m\u00e1s fuerte primero",
+    recentFirst: "m\u00e1s reciente primero",
+    rankStrongest: "defensa m\u00e1s fuerte",
+    rankRecent: "m\u00e1s reciente",
+    caveatSingle: "La dif. de poder indica cu\u00e1nto por encima o por debajo del poder total de la defensa estaban los atacantes \u2014 positivo significa m\u00e1s fuertes. T\u00f3malo como una pista, no como una garant\u00eda, sobre todo con una muestra peque\u00f1a.",
+    caveatMulti: "La dif. de poder indica cu\u00e1nto por encima o por debajo del poder de la defensa de ese encuentro estaban los atacantes \u2014 positivo significa m\u00e1s fuertes. T\u00f3malo como una pista, no como una garant\u00eda, sobre todo con una muestra peque\u00f1a.",
+    sortLabel: "Ordenar:",
+    sortStrongest: "Defensa m\u00e1s fuerte",
+    sortRecent: "M\u00e1s reciente",
+    noteStrongest: "Primero el mayor poder total de defensa",
+    noteRecent: "Primero la victoria registrada m\u00e1s nueva \u2014 \u00fatil tras cambios de equilibrio",
+    showLabel: "Mostrar:",
+    filterLogged: "Victorias registradas ({n})",
+    filterCommunity: "Comentarios de la comunidad ({n})",
+    filterAll: "Todo ({n})",
+    closeSection: "A\u00fan no hay una coincidencia exacta registrada. Esto es lo m\u00e1s parecido que tenemos: defensas que coinciden con 4 de tus 5 titanes seleccionados:",
+    pickMore: { one: "Elige {n} tit\u00e1n m\u00e1s para buscar una coincidencia exacta.", other: "Elige {n} titanes m\u00e1s para buscar una coincidencia exacta." },
+    noWin: "A\u00fan no hay ninguna victoria registrada para esta alineaci\u00f3n exacta. Env\u00edale la captura a Claude cuando ganes y se a\u00f1adir\u00e1."
+  },
+  pt: {
+    subtitle: "Toque nos tit\u00e3s que voc\u00ea vai enfrentar e mostraremos a composi\u00e7\u00e3o que os derrotou",
+    pick: "Escolha at\u00e9 5 tit\u00e3s ({n}/5 selecionados)",
+    clear: "limpar sele\u00e7\u00e3o",
+    roster: "Lista de tit\u00e3s",
+    emptyTray: "Nenhum tit\u00e3 selecionado ainda \u2014 toque na lista abaixo",
+    remove: "Remover {name}",
+    noIcon: "{name} (ainda sem \u00edcone)",
+    footer: "Isto serve apenas para planejar ataques e n\u00e3o garante vit\u00f3ria \u2014 treine seus tit\u00e3s e consulte o bot quando puder.",
+    themeToggle: "Alternar modo claro/escuro",
+    langLabel: "Idioma",
+    sampleSize: "Tamanho da amostra",
+    winsRatio: "{w}/{t} vit\u00f3rias ({p}%)",
+    oneLoggedWin: "1 vit\u00f3ria registrada",
+    medianDiffWins: "Dif. de poder mediana (vit\u00f3rias)",
+    powerDiff: "Dif. de poder",
+    medianDiffLosses: "Dif. de poder mediana (derrotas)",
+    defensePower: "Poder da defesa",
+    community: "Feedback da comunidade",
+    loggedWins: { one: "{n} vit\u00f3ria registrada", other: "{n} vit\u00f3rias registradas" },
+    exactMatch: "\u2713 Combina\u00e7\u00e3o exata",
+    closeMatch: "\u2248 Combina\u00e7\u00e3o pr\u00f3xima (4/5)",
+    closeNote: "N\u00e3o \u00e9 exata \u2014 1 tit\u00e3 diferente. Esta defesa usa <b>{def}</b> onde voc\u00ea selecionou <b>{yours}</b>.",
+    titanDefense: "Defesa de tit\u00e3s",
+    winningAttack: "Ataque vencedor",
+    winningAttacks: "Ataques vencedores",
+    beatenBy: "derrotada por",
+    resultsCount: { one: "{n} resultado", other: "{n} resultados" },
+    strongestFirst: "defesa mais forte primeiro",
+    recentFirst: "mais recente primeiro",
+    rankStrongest: "defesa mais forte",
+    rankRecent: "mais recente",
+    caveatSingle: "A dif. de poder mostra quanto acima ou abaixo do poder total da defesa os atacantes estavam \u2014 positivo significa mais fortes. Use como uma pista, n\u00e3o como garantia, principalmente com uma amostra pequena.",
+    caveatMulti: "A dif. de poder mostra quanto acima ou abaixo do poder da defesa daquele confronto os atacantes estavam \u2014 positivo significa mais fortes. Use como uma pista, n\u00e3o como garantia, principalmente com uma amostra pequena.",
+    sortLabel: "Ordenar:",
+    sortStrongest: "Defesa mais forte",
+    sortRecent: "Mais recente",
+    noteStrongest: "Maior poder total de defesa primeiro",
+    noteRecent: "Vit\u00f3ria registrada mais nova primeiro \u2014 \u00fatil ap\u00f3s mudan\u00e7as de balanceamento",
+    showLabel: "Mostrar:",
+    filterLogged: "Vit\u00f3rias registradas ({n})",
+    filterCommunity: "Feedback da comunidade ({n})",
+    filterAll: "Tudo ({n})",
+    closeSection: "Ainda n\u00e3o h\u00e1 combina\u00e7\u00e3o exata registrada. Aqui est\u00e1 o mais pr\u00f3ximo que temos: defesas que combinam com 4 dos seus 5 tit\u00e3s selecionados:",
+    pickMore: { one: "Escolha mais {n} tit\u00e3 para procurar uma combina\u00e7\u00e3o exata.", other: "Escolha mais {n} tit\u00e3s para procurar uma combina\u00e7\u00e3o exata." },
+    noWin: "Ainda n\u00e3o h\u00e1 vit\u00f3ria registrada para esta forma\u00e7\u00e3o exata. Envie a captura de tela ao Claude quando vencer e ela ser\u00e1 adicionada."
+  },
+  fr: {
+    subtitle: "Touchez les titans que vous affrontez et nous vous montrerons la composition qui les a battus",
+    pick: "Choisissez jusqu'\u00e0 5 titans ({n}/5 s\u00e9lectionn\u00e9s)",
+    clear: "effacer la s\u00e9lection",
+    roster: "Liste des titans",
+    emptyTray: "Aucun titan s\u00e9lectionn\u00e9 pour l'instant \u2014 touchez la liste ci-dessous",
+    remove: "Retirer {name}",
+    noIcon: "{name} (pas encore d'ic\u00f4ne)",
+    footer: "Cet outil sert uniquement \u00e0 planifier vos attaques et ne garantit pas la victoire \u2014 entra\u00eenez vos titans et consultez le bot quand vous le pouvez.",
+    themeToggle: "Basculer entre mode clair et sombre",
+    langLabel: "Langue",
+    sampleSize: "Taille de l'\u00e9chantillon",
+    winsRatio: "{w}/{t} victoires ({p} %)",
+    oneLoggedWin: "1 victoire enregistr\u00e9e",
+    medianDiffWins: "\u00c9cart de puissance m\u00e9dian (victoires)",
+    powerDiff: "\u00c9cart de puissance",
+    medianDiffLosses: "\u00c9cart de puissance m\u00e9dian (d\u00e9faites)",
+    defensePower: "Puissance de la d\u00e9fense",
+    community: "Avis de la communaut\u00e9",
+    loggedWins: { one: "{n} victoire enregistr\u00e9e", other: "{n} victoires enregistr\u00e9es" },
+    exactMatch: "\u2713 Correspondance exacte",
+    closeMatch: "\u2248 Correspondance proche (4/5)",
+    closeNote: "Pas exacte \u2014 1 titan de diff\u00e9rence. Cette d\u00e9fense aligne <b>{def}</b> l\u00e0 o\u00f9 vous avez s\u00e9lectionn\u00e9 <b>{yours}</b>.",
+    titanDefense: "D\u00e9fense de titans",
+    winningAttack: "Attaque gagnante",
+    winningAttacks: "Attaques gagnantes",
+    beatenBy: "battue par",
+    resultsCount: { one: "{n} r\u00e9sultat", other: "{n} r\u00e9sultats" },
+    strongestFirst: "d\u00e9fense la plus forte d'abord",
+    recentFirst: "plus r\u00e9cent d'abord",
+    rankStrongest: "d\u00e9fense la plus forte",
+    rankRecent: "plus r\u00e9cent",
+    caveatSingle: "L'\u00e9cart de puissance indique de combien les attaquants \u00e9taient au-dessus ou en dessous de la puissance totale de la d\u00e9fense \u2014 positif signifie plus forts. Voyez-le comme une piste, pas comme une garantie, surtout avec un petit \u00e9chantillon.",
+    caveatMulti: "L'\u00e9cart de puissance indique de combien les attaquants \u00e9taient au-dessus ou en dessous de la puissance de la d\u00e9fense de ce combat \u2014 positif signifie plus forts. Voyez-le comme une piste, pas comme une garantie, surtout avec un petit \u00e9chantillon.",
+    sortLabel: "Trier :",
+    sortStrongest: "D\u00e9fense la plus forte",
+    sortRecent: "Plus r\u00e9cent",
+    noteStrongest: "Puissance totale de d\u00e9fense la plus \u00e9lev\u00e9e d'abord",
+    noteRecent: "Victoire enregistr\u00e9e la plus r\u00e9cente d'abord \u2014 utile apr\u00e8s des changements d'\u00e9quilibrage",
+    showLabel: "Afficher :",
+    filterLogged: "Victoires enregistr\u00e9es ({n})",
+    filterCommunity: "Avis de la communaut\u00e9 ({n})",
+    filterAll: "Tout ({n})",
+    closeSection: "Aucune correspondance exacte enregistr\u00e9e pour l'instant. Voici ce que nous avons de plus proche : des d\u00e9fenses qui correspondent \u00e0 4 de vos 5 titans s\u00e9lectionn\u00e9s :",
+    pickMore: { one: "Choisissez encore {n} titan pour chercher une correspondance exacte.", other: "Choisissez encore {n} titans pour chercher une correspondance exacte." },
+    noWin: "Aucune victoire enregistr\u00e9e pour cette composition exacte pour l'instant. Envoyez la capture d'\u00e9cran \u00e0 Claude apr\u00e8s votre victoire et elle sera ajout\u00e9e."
+  },
+  de: {
+    subtitle: "Tippe auf die Titanen, gegen die du antrittst \u2013 wir zeigen dir das Team, das sie besiegt hat",
+    pick: "W\u00e4hle bis zu 5 Titanen ({n}/5 ausgew\u00e4hlt)",
+    clear: "Auswahl l\u00f6schen",
+    roster: "Titanenliste",
+    emptyTray: "Noch keine Titanen ausgew\u00e4hlt \u2013 tippe unten auf die Liste",
+    remove: "{name} entfernen",
+    noIcon: "{name} (noch kein Symbol)",
+    footer: "Dies dient nur der Angriffsplanung und garantiert keinen Sieg \u2013 trainiere deine Titanen und frag den Bot, wenn du kannst.",
+    themeToggle: "Zwischen hellem und dunklem Modus wechseln",
+    langLabel: "Sprache",
+    sampleSize: "Stichprobengr\u00f6\u00dfe",
+    winsRatio: "{w}/{t} Siege ({p} %)",
+    oneLoggedWin: "1 erfasster Sieg",
+    medianDiffWins: "Median St\u00e4rkeunterschied (Siege)",
+    powerDiff: "St\u00e4rkeunterschied",
+    medianDiffLosses: "Median St\u00e4rkeunterschied (Niederlagen)",
+    defensePower: "Verteidigungsst\u00e4rke",
+    community: "Community-Feedback",
+    loggedWins: { one: "{n} erfasster Sieg", other: "{n} erfasste Siege" },
+    exactMatch: "\u2713 Exakter Treffer",
+    closeMatch: "\u2248 Naher Treffer (4/5)",
+    closeNote: "Nicht exakt \u2013 1 Titan weicht ab. Diese Verteidigung nutzt <b>{def}</b>, wo du <b>{yours}</b> ausgew\u00e4hlt hast.",
+    titanDefense: "Titanen-Verteidigung",
+    winningAttack: "Siegreicher Angriff",
+    winningAttacks: "Siegreiche Angriffe",
+    beatenBy: "besiegt von",
+    resultsCount: { one: "{n} Ergebnis", other: "{n} Ergebnisse" },
+    strongestFirst: "st\u00e4rkste Verteidigung zuerst",
+    recentFirst: "neueste zuerst",
+    rankStrongest: "st\u00e4rkste Verteidigung",
+    rankRecent: "neueste",
+    caveatSingle: "Der St\u00e4rkeunterschied zeigt, wie weit die Angreifer \u00fcber oder unter der Gesamtst\u00e4rke der Verteidigung lagen \u2013 positiv hei\u00dft st\u00e4rker. Sieh es als Hinweis, nicht als Garantie, besonders bei einer kleinen Stichprobe.",
+    caveatMulti: "Der St\u00e4rkeunterschied zeigt, wie weit die Angreifer \u00fcber oder unter der Verteidigungsst\u00e4rke des jeweiligen Kampfes lagen \u2013 positiv hei\u00dft st\u00e4rker. Sieh es als Hinweis, nicht als Garantie, besonders bei einer kleinen Stichprobe.",
+    sortLabel: "Sortieren:",
+    sortStrongest: "St\u00e4rkste Verteidigung",
+    sortRecent: "Neueste",
+    noteStrongest: "H\u00f6chste Gesamtst\u00e4rke der Verteidigung zuerst",
+    noteRecent: "Neuester erfasster Sieg zuerst \u2013 n\u00fctzlich nach Balance-\u00c4nderungen",
+    showLabel: "Anzeigen:",
+    filterLogged: "Erfasste Siege ({n})",
+    filterCommunity: "Community-Feedback ({n})",
+    filterAll: "Alle ({n})",
+    closeSection: "Noch kein exakter Treffer erfasst. Das ist das N\u00e4chstbeste, was wir haben \u2013 Verteidigungen, die zu 4 deiner 5 ausgew\u00e4hlten Titanen passen:",
+    pickMore: { one: "W\u00e4hle noch {n} Titan, um nach einem exakten Treffer zu suchen.", other: "W\u00e4hle noch {n} Titanen, um nach einem exakten Treffer zu suchen." },
+    noWin: "F\u00fcr diese genaue Aufstellung ist noch kein Sieg erfasst. Schick Claude den Screenshot, sobald du gewonnen hast, dann wird er hinzugef\u00fcgt."
+  },
+  it: {
+    subtitle: "Tocca i titani che stai affrontando e ti mostreremo la squadra che li ha battuti",
+    pick: "Scegli fino a 5 titani ({n}/5 selezionati)",
+    clear: "cancella selezione",
+    roster: "Elenco dei titani",
+    emptyTray: "Nessun titano selezionato \u2014 tocca l'elenco qui sotto",
+    remove: "Rimuovi {name}",
+    noIcon: "{name} (ancora senza icona)",
+    footer: "Serve solo a pianificare gli attacchi e non garantisce la vittoria \u2014 allena i tuoi titani e controlla il bot quando puoi.",
+    themeToggle: "Passa dalla modalit\u00e0 chiara a quella scura",
+    langLabel: "Lingua",
+    sampleSize: "Dimensione del campione",
+    winsRatio: "{w}/{t} vittorie ({p}%)",
+    oneLoggedWin: "1 vittoria registrata",
+    medianDiffWins: "Diff. di potenza mediana (vittorie)",
+    powerDiff: "Diff. di potenza",
+    medianDiffLosses: "Diff. di potenza mediana (sconfitte)",
+    defensePower: "Potenza della difesa",
+    community: "Feedback della community",
+    loggedWins: { one: "{n} vittoria registrata", other: "{n} vittorie registrate" },
+    exactMatch: "\u2713 Corrispondenza esatta",
+    closeMatch: "\u2248 Corrispondenza vicina (4/5)",
+    closeNote: "Non esatta \u2014 1 titano diverso. Questa difesa usa <b>{def}</b> dove tu hai selezionato <b>{yours}</b>.",
+    titanDefense: "Difesa di titani",
+    winningAttack: "Attacco vincente",
+    winningAttacks: "Attacchi vincenti",
+    beatenBy: "battuta da",
+    resultsCount: { one: "{n} risultato", other: "{n} risultati" },
+    strongestFirst: "prima la difesa pi\u00f9 forte",
+    recentFirst: "prima i pi\u00f9 recenti",
+    rankStrongest: "difesa pi\u00f9 forte",
+    rankRecent: "pi\u00f9 recente",
+    caveatSingle: "La diff. di potenza indica di quanto gli attaccanti erano sopra o sotto la potenza totale della difesa \u2014 positivo significa pi\u00f9 forti. Consideralo un indizio, non una garanzia, soprattutto con un campione piccolo.",
+    caveatMulti: "La diff. di potenza indica di quanto gli attaccanti erano sopra o sotto la potenza della difesa di quello scontro \u2014 positivo significa pi\u00f9 forti. Consideralo un indizio, non una garanzia, soprattutto con un campione piccolo.",
+    sortLabel: "Ordina:",
+    sortStrongest: "Difesa pi\u00f9 forte",
+    sortRecent: "Pi\u00f9 recente",
+    noteStrongest: "Prima la potenza totale di difesa pi\u00f9 alta",
+    noteRecent: "Prima la vittoria registrata pi\u00f9 recente \u2014 utile dopo modifiche di bilanciamento",
+    showLabel: "Mostra:",
+    filterLogged: "Vittorie registrate ({n})",
+    filterCommunity: "Feedback della community ({n})",
+    filterAll: "Tutto ({n})",
+    closeSection: "Nessuna corrispondenza esatta registrata finora. Ecco la cosa pi\u00f9 vicina che abbiamo: difese che corrispondono a 4 dei tuoi 5 titani selezionati:",
+    pickMore: { one: "Scegli ancora {n} titano per cercare una corrispondenza esatta.", other: "Scegli ancora {n} titani per cercare una corrispondenza esatta." },
+    noWin: "Nessuna vittoria registrata finora per questa formazione esatta. Invia lo screenshot a Claude quando vinci e verr\u00e0 aggiunto."
+  },
+  ru: {
+    subtitle: "\u041d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u0442\u0438\u0442\u0430\u043d\u043e\u0432, \u0441 \u043a\u043e\u0442\u043e\u0440\u044b\u043c\u0438 \u0432\u044b \u0441\u0440\u0430\u0436\u0430\u0435\u0442\u0435\u0441\u044c, \u0438 \u043c\u044b \u043f\u043e\u043a\u0430\u0436\u0435\u043c \u0441\u043e\u0441\u0442\u0430\u0432, \u043a\u043e\u0442\u043e\u0440\u044b\u0439 \u0438\u0445 \u043f\u043e\u0431\u0435\u0434\u0438\u043b",
+    pick: "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0434\u043e 5 \u0442\u0438\u0442\u0430\u043d\u043e\u0432 (\u0432\u044b\u0431\u0440\u0430\u043d\u043e {n}/5)",
+    clear: "\u043e\u0447\u0438\u0441\u0442\u0438\u0442\u044c \u0432\u044b\u0431\u043e\u0440",
+    roster: "\u0421\u043f\u0438\u0441\u043e\u043a \u0442\u0438\u0442\u0430\u043d\u043e\u0432",
+    emptyTray: "\u0422\u0438\u0442\u0430\u043d\u044b \u043f\u043e\u043a\u0430 \u043d\u0435 \u0432\u044b\u0431\u0440\u0430\u043d\u044b \u2014 \u043d\u0430\u0436\u043c\u0438\u0442\u0435 \u043d\u0430 \u0441\u043f\u0438\u0441\u043e\u043a \u043d\u0438\u0436\u0435",
+    remove: "\u0423\u0431\u0440\u0430\u0442\u044c: {name}",
+    noIcon: "{name} (\u0438\u043a\u043e\u043d\u043a\u0438 \u043f\u043e\u043a\u0430 \u043d\u0435\u0442)",
+    footer: "\u0422\u043e\u043b\u044c\u043a\u043e \u0434\u043b\u044f \u043f\u043b\u0430\u043d\u0438\u0440\u043e\u0432\u0430\u043d\u0438\u044f \u0430\u0442\u0430\u043a, \u043f\u043e\u0431\u0435\u0434\u0443 \u044d\u0442\u043e \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0440\u0443\u0435\u0442 \u2014 \u0442\u0440\u0435\u043d\u0438\u0440\u0443\u0439\u0442\u0435 \u0441\u0432\u043e\u0438\u0445 \u0442\u0438\u0442\u0430\u043d\u043e\u0432 \u0438 \u0437\u0430\u0433\u043b\u044f\u0434\u044b\u0432\u0430\u0439\u0442\u0435 \u043a \u0431\u043e\u0442\u0443, \u043a\u043e\u0433\u0434\u0430 \u043f\u043e\u043b\u0443\u0447\u0438\u0442\u0441\u044f.",
+    themeToggle: "\u041f\u0435\u0440\u0435\u043a\u043b\u044e\u0447\u0438\u0442\u044c \u0441\u0432\u0435\u0442\u043b\u0443\u044e/\u0442\u0451\u043c\u043d\u0443\u044e \u0442\u0435\u043c\u0443",
+    langLabel: "\u042f\u0437\u044b\u043a",
+    sampleSize: "\u0420\u0430\u0437\u043c\u0435\u0440 \u0432\u044b\u0431\u043e\u0440\u043a\u0438",
+    winsRatio: "{w}/{t} \u043f\u043e\u0431\u0435\u0434 ({p}%)",
+    oneLoggedWin: "1 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u0430\u044f \u043f\u043e\u0431\u0435\u0434\u0430",
+    medianDiffWins: "\u041c\u0435\u0434\u0438\u0430\u043d\u043d\u0430\u044f \u0440\u0430\u0437\u043d\u0438\u0446\u0430 \u0432 \u0441\u0438\u043b\u0435 (\u043f\u043e\u0431\u0435\u0434\u044b)",
+    powerDiff: "\u0420\u0430\u0437\u043d\u0438\u0446\u0430 \u0432 \u0441\u0438\u043b\u0435",
+    medianDiffLosses: "\u041c\u0435\u0434\u0438\u0430\u043d\u043d\u0430\u044f \u0440\u0430\u0437\u043d\u0438\u0446\u0430 \u0432 \u0441\u0438\u043b\u0435 (\u043f\u043e\u0440\u0430\u0436\u0435\u043d\u0438\u044f)",
+    defensePower: "\u0421\u0438\u043b\u0430 \u0437\u0430\u0449\u0438\u0442\u044b",
+    community: "\u041e\u0442\u0437\u044b\u0432\u044b \u0441\u043e\u043e\u0431\u0449\u0435\u0441\u0442\u0432\u0430",
+    loggedWins: { one: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u0430\u044f \u043f\u043e\u0431\u0435\u0434\u0430", few: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0435 \u043f\u043e\u0431\u0435\u0434\u044b", many: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0445 \u043f\u043e\u0431\u0435\u0434", other: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u043e\u0439 \u043f\u043e\u0431\u0435\u0434\u044b" },
+    exactMatch: "\u2713 \u0422\u043e\u0447\u043d\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435",
+    closeMatch: "\u2248 \u0411\u043b\u0438\u0437\u043a\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435 (4/5)",
+    closeNote: "\u041d\u0435 \u0442\u043e\u0447\u043d\u043e\u0435 \u2014 \u043e\u0442\u043b\u0438\u0447\u0430\u0435\u0442\u0441\u044f 1 \u0442\u0438\u0442\u0430\u043d. \u0412 \u044d\u0442\u043e\u0439 \u0437\u0430\u0449\u0438\u0442\u0435 \u0441\u0442\u043e\u0438\u0442 <b>{def}</b> \u0442\u0430\u043c, \u0433\u0434\u0435 \u0443 \u0432\u0430\u0441 \u0432\u044b\u0431\u0440\u0430\u043d <b>{yours}</b>.",
+    titanDefense: "\u0417\u0430\u0449\u0438\u0442\u0430 \u0442\u0438\u0442\u0430\u043d\u043e\u0432",
+    winningAttack: "\u041f\u043e\u0431\u0435\u0434\u043d\u0430\u044f \u0430\u0442\u0430\u043a\u0430",
+    winningAttacks: "\u041f\u043e\u0431\u0435\u0434\u043d\u044b\u0435 \u0430\u0442\u0430\u043a\u0438",
+    beatenBy: "\u043f\u043e\u0431\u0435\u0436\u0434\u0435\u043d\u0430 \u0430\u0442\u0430\u043a\u043e\u0439",
+    resultsCount: { one: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442", few: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430", many: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u043e\u0432", other: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0430" },
+    strongestFirst: "\u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u0441\u0430\u043c\u0430\u044f \u0441\u0438\u043b\u044c\u043d\u0430\u044f \u0437\u0430\u0449\u0438\u0442\u0430",
+    recentFirst: "\u0441\u043d\u0430\u0447\u0430\u043b\u0430 \u043d\u043e\u0432\u044b\u0435",
+    rankStrongest: "\u0441\u0430\u043c\u0430\u044f \u0441\u0438\u043b\u044c\u043d\u0430\u044f \u0437\u0430\u0449\u0438\u0442\u0430",
+    rankRecent: "\u0441\u0430\u043c\u0430\u044f \u043d\u043e\u0432\u0430\u044f",
+    caveatSingle: "\u0420\u0430\u0437\u043d\u0438\u0446\u0430 \u0432 \u0441\u0438\u043b\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442, \u043d\u0430\u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0435 \u0431\u044b\u043b\u0438 \u0441\u0438\u043b\u044c\u043d\u0435\u0435 \u0438\u043b\u0438 \u0441\u043b\u0430\u0431\u0435\u0435 \u043e\u0431\u0449\u0435\u0439 \u0441\u0438\u043b\u044b \u0437\u0430\u0449\u0438\u0442\u044b \u2014 \u043f\u043b\u044e\u0441 \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442, \u0447\u0442\u043e \u043e\u043d\u0438 \u0441\u0438\u043b\u044c\u043d\u0435\u0435. \u0421\u0447\u0438\u0442\u0430\u0439\u0442\u0435 \u044d\u0442\u043e \u043f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u043e\u0439, \u0430 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0435\u0439, \u043e\u0441\u043e\u0431\u0435\u043d\u043d\u043e \u043f\u0440\u0438 \u043d\u0435\u0431\u043e\u043b\u044c\u0448\u043e\u0439 \u0432\u044b\u0431\u043e\u0440\u043a\u0435.",
+    caveatMulti: "\u0420\u0430\u0437\u043d\u0438\u0446\u0430 \u0432 \u0441\u0438\u043b\u0435 \u043f\u043e\u043a\u0430\u0437\u044b\u0432\u0430\u0435\u0442, \u043d\u0430\u0441\u043a\u043e\u043b\u044c\u043a\u043e \u0430\u0442\u0430\u043a\u0443\u044e\u0449\u0438\u0435 \u0431\u044b\u043b\u0438 \u0441\u0438\u043b\u044c\u043d\u0435\u0435 \u0438\u043b\u0438 \u0441\u043b\u0430\u0431\u0435\u0435 \u0441\u0438\u043b\u044b \u0437\u0430\u0449\u0438\u0442\u044b \u0432 \u0442\u043e\u043c \u0431\u043e\u044e \u2014 \u043f\u043b\u044e\u0441 \u043e\u0437\u043d\u0430\u0447\u0430\u0435\u0442, \u0447\u0442\u043e \u043e\u043d\u0438 \u0441\u0438\u043b\u044c\u043d\u0435\u0435. \u0421\u0447\u0438\u0442\u0430\u0439\u0442\u0435 \u044d\u0442\u043e \u043f\u043e\u0434\u0441\u043a\u0430\u0437\u043a\u043e\u0439, \u0430 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0438\u0435\u0439, \u043e\u0441\u043e\u0431\u0435\u043d\u043d\u043e \u043f\u0440\u0438 \u043d\u0435\u0431\u043e\u043b\u044c\u0448\u043e\u0439 \u0432\u044b\u0431\u043e\u0440\u043a\u0435.",
+    sortLabel: "\u0421\u043e\u0440\u0442\u0438\u0440\u043e\u0432\u043a\u0430:",
+    sortStrongest: "\u0421\u0430\u043c\u0430\u044f \u0441\u0438\u043b\u044c\u043d\u0430\u044f \u0437\u0430\u0449\u0438\u0442\u0430",
+    sortRecent: "\u0421\u0430\u043c\u044b\u0435 \u043d\u043e\u0432\u044b\u0435",
+    noteStrongest: "\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u043d\u0430\u0438\u0431\u043e\u043b\u044c\u0448\u0430\u044f \u043e\u0431\u0449\u0430\u044f \u0441\u0438\u043b\u0430 \u0437\u0430\u0449\u0438\u0442\u044b",
+    noteRecent: "\u0421\u043d\u0430\u0447\u0430\u043b\u0430 \u0441\u0430\u043c\u0430\u044f \u043d\u043e\u0432\u0430\u044f \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u0430\u044f \u043f\u043e\u0431\u0435\u0434\u0430 \u2014 \u043f\u043e\u043b\u0435\u0437\u043d\u043e \u043f\u043e\u0441\u043b\u0435 \u0438\u0437\u043c\u0435\u043d\u0435\u043d\u0438\u0439 \u0431\u0430\u043b\u0430\u043d\u0441\u0430",
+    showLabel: "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u044c:",
+    filterLogged: "\u0417\u0430\u043f\u0438\u0441\u0430\u043d\u043d\u044b\u0435 \u043f\u043e\u0431\u0435\u0434\u044b ({n})",
+    filterCommunity: "\u041e\u0442\u0437\u044b\u0432\u044b \u0441\u043e\u043e\u0431\u0449\u0435\u0441\u0442\u0432\u0430 ({n})",
+    filterAll: "\u0412\u0441\u0435 ({n})",
+    closeSection: "\u0422\u043e\u0447\u043d\u043e\u0433\u043e \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u044f \u043f\u043e\u043a\u0430 \u043d\u0435\u0442. \u0412\u043e\u0442 \u0441\u0430\u043c\u043e\u0435 \u0431\u043b\u0438\u0437\u043a\u043e\u0435, \u0447\u0442\u043e \u0443 \u043d\u0430\u0441 \u0435\u0441\u0442\u044c \u2014 \u0437\u0430\u0449\u0438\u0442\u044b, \u0441\u043e\u0432\u043f\u0430\u0434\u0430\u044e\u0449\u0438\u0435 \u0441 4 \u0438\u0437 5 \u0432\u044b\u0431\u0440\u0430\u043d\u043d\u044b\u0445 \u0432\u0430\u043c\u0438 \u0442\u0438\u0442\u0430\u043d\u043e\u0432:",
+    pickMore: { one: "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0449\u0451 {n} \u0442\u0438\u0442\u0430\u043d\u0430, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435.", few: "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0449\u0451 {n} \u0442\u0438\u0442\u0430\u043d\u0430, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435.", many: "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0449\u0451 {n} \u0442\u0438\u0442\u0430\u043d\u043e\u0432, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435.", other: "\u0412\u044b\u0431\u0435\u0440\u0438\u0442\u0435 \u0435\u0449\u0451 {n} \u0442\u0438\u0442\u0430\u043d\u043e\u0432, \u0447\u0442\u043e\u0431\u044b \u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u043e\u0435 \u0441\u043e\u0432\u043f\u0430\u0434\u0435\u043d\u0438\u0435." },
+    noWin: "\u0414\u043b\u044f \u044d\u0442\u043e\u0433\u043e \u0442\u043e\u0447\u043d\u043e\u0433\u043e \u0441\u043e\u0441\u0442\u0430\u0432\u0430 \u043f\u043e\u0431\u0435\u0434\u044b \u043f\u043e\u043a\u0430 \u043d\u0435 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043e. \u041e\u0442\u043f\u0440\u0430\u0432\u044c\u0442\u0435 \u0441\u043a\u0440\u0438\u043d\u0448\u043e\u0442 Claude \u043f\u043e\u0441\u043b\u0435 \u043f\u043e\u0431\u0435\u0434\u044b, \u0438 \u043e\u043d \u0431\u0443\u0434\u0435\u0442 \u0434\u043e\u0431\u0430\u0432\u043b\u0435\u043d."
+  },
+  uk: {
+    subtitle: "\u041d\u0430\u0442\u0438\u0441\u043d\u0456\u0442\u044c \u043d\u0430 \u0442\u0438\u0442\u0430\u043d\u0456\u0432, \u0437 \u044f\u043a\u0438\u043c\u0438 \u0432\u0438 \u0431'\u0454\u0442\u0435\u0441\u044f, \u0456 \u043c\u0438 \u043f\u043e\u043a\u0430\u0436\u0435\u043c\u043e \u0441\u043a\u043b\u0430\u0434, \u044f\u043a\u0438\u0439 \u0457\u0445 \u043f\u0435\u0440\u0435\u043c\u0456\u0433",
+    pick: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0434\u043e 5 \u0442\u0438\u0442\u0430\u043d\u0456\u0432 (\u043e\u0431\u0440\u0430\u043d\u043e {n}/5)",
+    clear: "\u043e\u0447\u0438\u0441\u0442\u0438\u0442\u0438 \u0432\u0438\u0431\u0456\u0440",
+    roster: "\u0421\u043f\u0438\u0441\u043e\u043a \u0442\u0438\u0442\u0430\u043d\u0456\u0432",
+    emptyTray: "\u0422\u0438\u0442\u0430\u043d\u0456\u0432 \u0449\u0435 \u043d\u0435 \u043e\u0431\u0440\u0430\u043d\u043e \u2014 \u043d\u0430\u0442\u0438\u0441\u043d\u0456\u0442\u044c \u043d\u0430 \u0441\u043f\u0438\u0441\u043e\u043a \u043d\u0438\u0436\u0447\u0435",
+    remove: "\u041f\u0440\u0438\u0431\u0440\u0430\u0442\u0438: {name}",
+    noIcon: "{name} (\u0456\u043a\u043e\u043d\u043a\u0438 \u0449\u0435 \u043d\u0435\u043c\u0430\u0454)",
+    footer: "\u041b\u0438\u0448\u0435 \u0434\u043b\u044f \u043f\u043b\u0430\u043d\u0443\u0432\u0430\u043d\u043d\u044f \u0430\u0442\u0430\u043a, \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0443 \u0446\u0435 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0443\u0454 \u2014 \u0442\u0440\u0435\u043d\u0443\u0439\u0442\u0435 \u0441\u0432\u043e\u0457\u0445 \u0442\u0438\u0442\u0430\u043d\u0456\u0432 \u0456 \u0437\u0430\u0433\u043b\u044f\u0434\u0430\u0439\u0442\u0435 \u0434\u043e \u0431\u043e\u0442\u0430, \u043a\u043e\u043b\u0438 \u0437\u043c\u043e\u0436\u0435\u0442\u0435.",
+    themeToggle: "\u041f\u0435\u0440\u0435\u043c\u043a\u043d\u0443\u0442\u0438 \u0441\u0432\u0456\u0442\u043b\u0443/\u0442\u0435\u043c\u043d\u0443 \u0442\u0435\u043c\u0443",
+    langLabel: "\u041c\u043e\u0432\u0430",
+    sampleSize: "\u0420\u043e\u0437\u043c\u0456\u0440 \u0432\u0438\u0431\u0456\u0440\u043a\u0438",
+    winsRatio: "{w}/{t} \u043f\u0435\u0440\u0435\u043c\u043e\u0433 ({p}%)",
+    oneLoggedWin: "1 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u0430 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0430",
+    medianDiffWins: "\u041c\u0435\u0434\u0456\u0430\u043d\u043d\u0430 \u0440\u0456\u0437\u043d\u0438\u0446\u044f \u0432 \u0441\u0438\u043b\u0456 (\u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438)",
+    powerDiff: "\u0420\u0456\u0437\u043d\u0438\u0446\u044f \u0432 \u0441\u0438\u043b\u0456",
+    medianDiffLosses: "\u041c\u0435\u0434\u0456\u0430\u043d\u043d\u0430 \u0440\u0456\u0437\u043d\u0438\u0446\u044f \u0432 \u0441\u0438\u043b\u0456 (\u043f\u043e\u0440\u0430\u0437\u043a\u0438)",
+    defensePower: "\u0421\u0438\u043b\u0430 \u0437\u0430\u0445\u0438\u0441\u0442\u0443",
+    community: "\u0412\u0456\u0434\u0433\u0443\u043a\u0438 \u0441\u043f\u0456\u043b\u044c\u043d\u043e\u0442\u0438",
+    loggedWins: { one: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u0430 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0430", few: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u0456 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438", many: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u0438\u0445 \u043f\u0435\u0440\u0435\u043c\u043e\u0433", other: "{n} \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043e\u0457 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438" },
+    exactMatch: "\u2713 \u0422\u043e\u0447\u043d\u0438\u0439 \u0437\u0431\u0456\u0433",
+    closeMatch: "\u2248 \u0411\u043b\u0438\u0437\u044c\u043a\u0438\u0439 \u0437\u0431\u0456\u0433 (4/5)",
+    closeNote: "\u041d\u0435 \u0442\u043e\u0447\u043d\u0438\u0439 \u2014 \u0432\u0456\u0434\u0440\u0456\u0437\u043d\u044f\u0454\u0442\u044c\u0441\u044f 1 \u0442\u0438\u0442\u0430\u043d. \u0423 \u0446\u044c\u043e\u043c\u0443 \u0437\u0430\u0445\u0438\u0441\u0442\u0456 \u0441\u0442\u043e\u0457\u0442\u044c <b>{def}</b> \u0442\u0430\u043c, \u0434\u0435 \u0443 \u0432\u0430\u0441 \u043e\u0431\u0440\u0430\u043d\u043e <b>{yours}</b>.",
+    titanDefense: "\u0417\u0430\u0445\u0438\u0441\u0442 \u0442\u0438\u0442\u0430\u043d\u0456\u0432",
+    winningAttack: "\u041f\u0435\u0440\u0435\u043c\u043e\u0436\u043d\u0430 \u0430\u0442\u0430\u043a\u0430",
+    winningAttacks: "\u041f\u0435\u0440\u0435\u043c\u043e\u0436\u043d\u0456 \u0430\u0442\u0430\u043a\u0438",
+    beatenBy: "\u043f\u0435\u0440\u0435\u043c\u043e\u0436\u0435\u043d\u043e \u0430\u0442\u0430\u043a\u043e\u044e",
+    resultsCount: { one: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442", few: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0438", many: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0456\u0432", other: "{n} \u0440\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442\u0443" },
+    strongestFirst: "\u0441\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043d\u0430\u0439\u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0437\u0430\u0445\u0438\u0441\u0442",
+    recentFirst: "\u0441\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043d\u043e\u0432\u0456",
+    rankStrongest: "\u043d\u0430\u0439\u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0437\u0430\u0445\u0438\u0441\u0442",
+    rankRecent: "\u043d\u0430\u0439\u043d\u043e\u0432\u0456\u0448\u0430",
+    caveatSingle: "\u0420\u0456\u0437\u043d\u0438\u0446\u044f \u0432 \u0441\u0438\u043b\u0456 \u043f\u043e\u043a\u0430\u0437\u0443\u0454, \u043d\u0430\u0441\u043a\u0456\u043b\u044c\u043a\u0438 \u0430\u0442\u0430\u043a\u0443\u0432\u0430\u043b\u044c\u043d\u0438\u043a\u0438 \u0431\u0443\u043b\u0438 \u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0438\u043c\u0438 \u0430\u0431\u043e \u0441\u043b\u0430\u0431\u0448\u0438\u043c\u0438 \u0437\u0430 \u0437\u0430\u0433\u0430\u043b\u044c\u043d\u0443 \u0441\u0438\u043b\u0443 \u0437\u0430\u0445\u0438\u0441\u0442\u0443 \u2014 \u043f\u043b\u044e\u0441 \u043e\u0437\u043d\u0430\u0447\u0430\u0454, \u0449\u043e \u0432\u043e\u043d\u0438 \u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0456. \u0421\u043f\u0440\u0438\u0439\u043c\u0430\u0439\u0442\u0435 \u0446\u0435 \u044f\u043a \u043f\u0456\u0434\u043a\u0430\u0437\u043a\u0443, \u0430 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0456\u044e, \u043e\u0441\u043e\u0431\u043b\u0438\u0432\u043e \u043f\u0440\u0438 \u043d\u0435\u0432\u0435\u043b\u0438\u043a\u0456\u0439 \u0432\u0438\u0431\u0456\u0440\u0446\u0456.",
+    caveatMulti: "\u0420\u0456\u0437\u043d\u0438\u0446\u044f \u0432 \u0441\u0438\u043b\u0456 \u043f\u043e\u043a\u0430\u0437\u0443\u0454, \u043d\u0430\u0441\u043a\u0456\u043b\u044c\u043a\u0438 \u0430\u0442\u0430\u043a\u0443\u0432\u0430\u043b\u044c\u043d\u0438\u043a\u0438 \u0431\u0443\u043b\u0438 \u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0438\u043c\u0438 \u0430\u0431\u043e \u0441\u043b\u0430\u0431\u0448\u0438\u043c\u0438 \u0437\u0430 \u0441\u0438\u043b\u0443 \u0437\u0430\u0445\u0438\u0441\u0442\u0443 \u0432 \u0442\u043e\u043c\u0443 \u0431\u043e\u044e \u2014 \u043f\u043b\u044e\u0441 \u043e\u0437\u043d\u0430\u0447\u0430\u0454, \u0449\u043e \u0432\u043e\u043d\u0438 \u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0456. \u0421\u043f\u0440\u0438\u0439\u043c\u0430\u0439\u0442\u0435 \u0446\u0435 \u044f\u043a \u043f\u0456\u0434\u043a\u0430\u0437\u043a\u0443, \u0430 \u043d\u0435 \u0433\u0430\u0440\u0430\u043d\u0442\u0456\u044e, \u043e\u0441\u043e\u0431\u043b\u0438\u0432\u043e \u043f\u0440\u0438 \u043d\u0435\u0432\u0435\u043b\u0438\u043a\u0456\u0439 \u0432\u0438\u0431\u0456\u0440\u0446\u0456.",
+    sortLabel: "\u0421\u043e\u0440\u0442\u0443\u0432\u0430\u043d\u043d\u044f:",
+    sortStrongest: "\u041d\u0430\u0439\u0441\u0438\u043b\u044c\u043d\u0456\u0448\u0438\u0439 \u0437\u0430\u0445\u0438\u0441\u0442",
+    sortRecent: "\u041d\u0430\u0439\u043d\u043e\u0432\u0456\u0448\u0456",
+    noteStrongest: "\u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043d\u0430\u0439\u0431\u0456\u043b\u044c\u0448\u0430 \u0437\u0430\u0433\u0430\u043b\u044c\u043d\u0430 \u0441\u0438\u043b\u0430 \u0437\u0430\u0445\u0438\u0441\u0442\u0443",
+    noteRecent: "\u0421\u043f\u043e\u0447\u0430\u0442\u043a\u0443 \u043d\u0430\u0439\u043d\u043e\u0432\u0456\u0448\u0430 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u0430 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0430 \u2014 \u043a\u043e\u0440\u0438\u0441\u043d\u043e \u043f\u0456\u0441\u043b\u044f \u0437\u043c\u0456\u043d \u0431\u0430\u043b\u0430\u043d\u0441\u0443",
+    showLabel: "\u041f\u043e\u043a\u0430\u0437\u0430\u0442\u0438:",
+    filterLogged: "\u0417\u0430\u043f\u0438\u0441\u0430\u043d\u0456 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438 ({n})",
+    filterCommunity: "\u0412\u0456\u0434\u0433\u0443\u043a\u0438 \u0441\u043f\u0456\u043b\u044c\u043d\u043e\u0442\u0438 ({n})",
+    filterAll: "\u0423\u0441\u0456 ({n})",
+    closeSection: "\u0422\u043e\u0447\u043d\u043e\u0433\u043e \u0437\u0431\u0456\u0433\u0443 \u043f\u043e\u043a\u0438 \u043d\u0435\u043c\u0430\u0454. \u041e\u0441\u044c \u043d\u0430\u0439\u0431\u043b\u0438\u0436\u0447\u0435, \u0449\u043e \u043c\u0438 \u043c\u0430\u0454\u043c\u043e \u2014 \u0437\u0430\u0445\u0438\u0441\u0442\u0438, \u044f\u043a\u0456 \u0437\u0431\u0456\u0433\u0430\u044e\u0442\u044c\u0441\u044f \u0437 4 \u0456\u0437 5 \u043e\u0431\u0440\u0430\u043d\u0438\u0445 \u0432\u0430\u043c\u0438 \u0442\u0438\u0442\u0430\u043d\u0456\u0432:",
+    pickMore: { one: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0449\u0435 {n} \u0442\u0438\u0442\u0430\u043d\u0430, \u0449\u043e\u0431 \u0437\u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u0438\u0439 \u0437\u0431\u0456\u0433.", few: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0449\u0435 {n} \u0442\u0438\u0442\u0430\u043d\u0438, \u0449\u043e\u0431 \u0437\u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u0438\u0439 \u0437\u0431\u0456\u0433.", many: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0449\u0435 {n} \u0442\u0438\u0442\u0430\u043d\u0456\u0432, \u0449\u043e\u0431 \u0437\u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u0438\u0439 \u0437\u0431\u0456\u0433.", other: "\u041e\u0431\u0435\u0440\u0456\u0442\u044c \u0449\u0435 {n} \u0442\u0438\u0442\u0430\u043d\u0456\u0432, \u0449\u043e\u0431 \u0437\u043d\u0430\u0439\u0442\u0438 \u0442\u043e\u0447\u043d\u0438\u0439 \u0437\u0431\u0456\u0433." },
+    noWin: "\u0414\u043b\u044f \u0446\u044c\u043e\u0433\u043e \u0442\u043e\u0447\u043d\u043e\u0433\u043e \u0441\u043a\u043b\u0430\u0434\u0443 \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438 \u0449\u0435 \u043d\u0435 \u0437\u0430\u043f\u0438\u0441\u0430\u043d\u043e. \u041d\u0430\u0434\u0456\u0448\u043b\u0456\u0442\u044c \u0441\u043a\u0440\u0456\u043d\u0448\u043e\u0442 Claude \u043f\u0456\u0441\u043b\u044f \u043f\u0435\u0440\u0435\u043c\u043e\u0433\u0438, \u0456 \u0439\u043e\u0433\u043e \u0431\u0443\u0434\u0435 \u0434\u043e\u0434\u0430\u043d\u043e."
+  },
+  pl: {
+    subtitle: "Dotknij tytan\u00f3w, z kt\u00f3rymi si\u0119 mierzysz \u2014 poka\u017cemy ci sk\u0142ad, kt\u00f3ry je pokona\u0142",
+    pick: "Wybierz do 5 tytan\u00f3w (wybrano {n}/5)",
+    clear: "wyczy\u015b\u0107 wyb\u00f3r",
+    roster: "Lista tytan\u00f3w",
+    emptyTray: "Nie wybrano jeszcze tytan\u00f3w \u2014 dotknij listy poni\u017cej",
+    remove: "Usu\u0144: {name}",
+    noIcon: "{name} (jeszcze bez ikony)",
+    footer: "S\u0142u\u017cy wy\u0142\u0105cznie do planowania atak\u00f3w i nie gwarantuje zwyci\u0119stwa \u2014 trenuj swoje tytany i zagl\u0105daj do bota, gdy mo\u017cesz.",
+    themeToggle: "Prze\u0142\u0105cz tryb jasny/ciemny",
+    langLabel: "J\u0119zyk",
+    sampleSize: "Wielko\u015b\u0107 pr\u00f3by",
+    winsRatio: "{w}/{t} wygranych ({p}%)",
+    oneLoggedWin: "1 zapisana wygrana",
+    medianDiffWins: "Mediana r\u00f3\u017cnicy mocy (wygrane)",
+    powerDiff: "R\u00f3\u017cnica mocy",
+    medianDiffLosses: "Mediana r\u00f3\u017cnicy mocy (przegrane)",
+    defensePower: "Moc obrony",
+    community: "Opinie spo\u0142eczno\u015bci",
+    loggedWins: { one: "{n} zapisana wygrana", few: "{n} zapisane wygrane", many: "{n} zapisanych wygranych", other: "{n} zapisanej wygranej" },
+    exactMatch: "\u2713 Dok\u0142adne dopasowanie",
+    closeMatch: "\u2248 Bliskie dopasowanie (4/5)",
+    closeNote: "Nie dok\u0142adne \u2014 1 tytan inny. Ta obrona ma <b>{def}</b> tam, gdzie masz wybranego <b>{yours}</b>.",
+    titanDefense: "Obrona tytan\u00f3w",
+    winningAttack: "Zwyci\u0119ski atak",
+    winningAttacks: "Zwyci\u0119skie ataki",
+    beatenBy: "pokonana przez",
+    resultsCount: { one: "{n} wynik", few: "{n} wyniki", many: "{n} wynik\u00f3w", other: "{n} wyniku" },
+    strongestFirst: "najpierw najsilniejsza obrona",
+    recentFirst: "najpierw najnowsze",
+    rankStrongest: "najsilniejsza obrona",
+    rankRecent: "najnowszy",
+    caveatSingle: "R\u00f3\u017cnica mocy pokazuje, o ile atakuj\u0105cy byli powy\u017cej lub poni\u017cej \u0142\u0105cznej mocy obrony \u2014 warto\u015b\u0107 dodatnia oznacza silniejszych. Traktuj to jako wskaz\u00f3wk\u0119, a nie gwarancj\u0119, zw\u0142aszcza przy ma\u0142ej pr\u00f3bie.",
+    caveatMulti: "R\u00f3\u017cnica mocy pokazuje, o ile atakuj\u0105cy byli powy\u017cej lub poni\u017cej mocy obrony w danym starciu \u2014 warto\u015b\u0107 dodatnia oznacza silniejszych. Traktuj to jako wskaz\u00f3wk\u0119, a nie gwarancj\u0119, zw\u0142aszcza przy ma\u0142ej pr\u00f3bie.",
+    sortLabel: "Sortuj:",
+    sortStrongest: "Najsilniejsza obrona",
+    sortRecent: "Najnowsze",
+    noteStrongest: "Najpierw najwy\u017csza \u0142\u0105czna moc obrony",
+    noteRecent: "Najpierw najnowsza zapisana wygrana \u2014 przydatne po zmianach balansu",
+    showLabel: "Poka\u017c:",
+    filterLogged: "Zapisane wygrane ({n})",
+    filterCommunity: "Opinie spo\u0142eczno\u015bci ({n})",
+    filterAll: "Wszystko ({n})",
+    closeSection: "Nie zapisano jeszcze dok\u0142adnego dopasowania. Oto najbli\u017csze, co mamy \u2014 obrony pasuj\u0105ce do 4 z 5 wybranych tytan\u00f3w:",
+    pickMore: { one: "Wybierz jeszcze {n} tytana, aby sprawdzi\u0107 dok\u0142adne dopasowanie.", few: "Wybierz jeszcze {n} tytany, aby sprawdzi\u0107 dok\u0142adne dopasowanie.", many: "Wybierz jeszcze {n} tytan\u00f3w, aby sprawdzi\u0107 dok\u0142adne dopasowanie.", other: "Wybierz jeszcze {n} tytan\u00f3w, aby sprawdzi\u0107 dok\u0142adne dopasowanie." },
+    noWin: "Brak zapisanej wygranej dla tego dok\u0142adnego sk\u0142adu. Wy\u015blij zrzut ekranu do Claude, gdy wygrasz, a zostanie dodany."
+  },
+  tr: {
+    subtitle: "Kar\u015f\u0131la\u015ft\u0131\u011f\u0131n titanlara dokun \u2014 onlar\u0131 yenen kompozisyonu sana g\u00f6sterelim",
+    pick: "En fazla 5 titan se\u00e7 ({n}/5 se\u00e7ildi)",
+    clear: "se\u00e7imi temizle",
+    roster: "Titan Listesi",
+    emptyTray: "Hen\u00fcz titan se\u00e7ilmedi \u2014 a\u015fa\u011f\u0131daki listeye dokun",
+    remove: "{name} \u00e7\u0131kar",
+    noIcon: "{name} (hen\u00fcz simge yok)",
+    footer: "Bu ara\u00e7 yaln\u0131zca sald\u0131r\u0131 planlamak i\u00e7indir ve zaferi garanti etmez \u2014 titanlar\u0131n\u0131 geli\u015ftir ve f\u0131rsat buldu\u011fun zaman botu kontrol et.",
+    themeToggle: "A\u00e7\u0131k/koyu modu de\u011fi\u015ftir",
+    langLabel: "Dil",
+    sampleSize: "\u00d6rnek say\u0131s\u0131",
+    winsRatio: "{w}/{t} galibiyet (%{p})",
+    oneLoggedWin: "1 kay\u0131tl\u0131 galibiyet",
+    medianDiffWins: "Medyan g\u00fc\u00e7 fark\u0131 (galibiyetler)",
+    powerDiff: "G\u00fc\u00e7 fark\u0131",
+    medianDiffLosses: "Medyan g\u00fc\u00e7 fark\u0131 (ma\u011flubiyetler)",
+    defensePower: "Savunma g\u00fcc\u00fc",
+    community: "Topluluk geri bildirimi",
+    loggedWins: { one: "{n} kay\u0131tl\u0131 galibiyet", other: "{n} kay\u0131tl\u0131 galibiyet" },
+    exactMatch: "\u2713 Tam e\u015fle\u015fme",
+    closeMatch: "\u2248 Yak\u0131n e\u015fle\u015fme (4/5)",
+    closeNote: "Tam de\u011fil \u2014 1 titan farkl\u0131. Bu savunmada senin se\u00e7ti\u011fin <b>{yours}</b> yerine <b>{def}</b> var.",
+    titanDefense: "Titan Savunmas\u0131",
+    winningAttack: "Kazanan Sald\u0131r\u0131",
+    winningAttacks: "Kazanan Sald\u0131r\u0131lar",
+    beatenBy: "\u015fu sald\u0131r\u0131yla yenildi",
+    resultsCount: { one: "{n} sonu\u00e7", other: "{n} sonu\u00e7" },
+    strongestFirst: "\u00f6nce en g\u00fc\u00e7l\u00fc savunma",
+    recentFirst: "\u00f6nce en yeni",
+    rankStrongest: "en g\u00fc\u00e7l\u00fc savunma",
+    rankRecent: "en yeni",
+    caveatSingle: "G\u00fc\u00e7 fark\u0131, sald\u0131ranlar\u0131n savunman\u0131n toplam g\u00fcc\u00fcn\u00fcn ne kadar \u00fcst\u00fcnde veya alt\u0131nda oldu\u011funu g\u00f6sterir \u2014 pozitif, daha g\u00fc\u00e7l\u00fc demektir. Bunu kesin bir garanti de\u011fil, bir ipucu olarak de\u011ferlendir; \u00f6zellikle \u00f6rnek say\u0131s\u0131 azsa.",
+    caveatMulti: "G\u00fc\u00e7 fark\u0131, sald\u0131ranlar\u0131n o kar\u015f\u0131la\u015fmadaki savunma g\u00fcc\u00fcn\u00fcn ne kadar \u00fcst\u00fcnde veya alt\u0131nda oldu\u011funu g\u00f6sterir \u2014 pozitif, daha g\u00fc\u00e7l\u00fc demektir. Bunu kesin bir garanti de\u011fil, bir ipucu olarak de\u011ferlendir; \u00f6zellikle \u00f6rnek say\u0131s\u0131 azsa.",
+    sortLabel: "S\u0131rala:",
+    sortStrongest: "En g\u00fc\u00e7l\u00fc savunma",
+    sortRecent: "En yeni",
+    noteStrongest: "\u00d6nce en y\u00fcksek toplam savunma g\u00fcc\u00fc",
+    noteRecent: "\u00d6nce en yeni kay\u0131tl\u0131 galibiyet \u2014 denge de\u011fi\u015fikliklerinden sonra faydal\u0131",
+    showLabel: "G\u00f6ster:",
+    filterLogged: "Kay\u0131tl\u0131 galibiyetler ({n})",
+    filterCommunity: "Topluluk geri bildirimi ({n})",
+    filterAll: "Hepsi ({n})",
+    closeSection: "Hen\u00fcz kay\u0131tl\u0131 tam e\u015fle\u015fme yok. \u0130\u015fte elimizdeki en yak\u0131n sonu\u00e7lar \u2014 se\u00e7ti\u011fin 5 titandan 4'\u00fcyle e\u015fle\u015fen savunmalar:",
+    pickMore: { one: "Tam e\u015fle\u015fme aramak i\u00e7in {n} titan daha se\u00e7.", other: "Tam e\u015fle\u015fme aramak i\u00e7in {n} titan daha se\u00e7." },
+    noWin: "Bu tam dizili\u015f i\u00e7in hen\u00fcz kay\u0131tl\u0131 bir galibiyet yok. Kazand\u0131\u011f\u0131nda ekran g\u00f6r\u00fcnt\u00fcs\u00fcn\u00fc Claude'a g\u00f6nder, eklenecektir."
+  }
+};
+
+let lang = 'en';
+const _pluralRules = {};
+function t(key, vars) {
+  let v = (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : I18N.en[key];
+  if (v === undefined) return key;
+  if (typeof v === 'object') {
+    const rules = _pluralRules[lang] || (_pluralRules[lang] = new Intl.PluralRules(lang));
+    v = v[rules.select(vars && vars.n)] || v.other;
+  }
+  return v.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] !== undefined) ? vars[k] : '');
+}
+function detectLang() {
+  let saved = null;
+  try { saved = localStorage.getItem('titanlog_lang'); } catch (e) {}
+  if (saved && I18N[saved]) return saved;
+  const prefs = (navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language || 'en'];
+  for (const p of prefs) {
+    const base = String(p).toLowerCase().split('-')[0];
+    if (I18N[base]) return base;
+  }
+  return 'en';
+}
+function applyStaticText() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  const tt = t('themeToggle');
+  const tg = document.getElementById('themeToggle');
+  tg.setAttribute('aria-label', tt); tg.title = tt;
+  const sel = document.getElementById('langSelect');
+  sel.setAttribute('aria-label', t('langLabel')); sel.title = t('langLabel');
+  sel.value = lang;
+}
+function setupLangSelect() {
+  const sel = document.getElementById('langSelect');
+  sel.innerHTML = LANGS.map(([code, name]) => `<option value="${code}">${name}</option>`).join('');
+  sel.addEventListener('change', () => {
+    lang = sel.value;
+    try { localStorage.setItem('titanlog_lang', lang); } catch (e) {}
+    applyStaticText();
+    render();
+  });
+}
+lang = detectLang();
+
 let selected = [];
 let sourceFilter = 'victory_stats'; // 'all' | 'discord_bot' | 'victory_stats'
 let sortMode = 'strongest'; // 'strongest' | 'recent'
@@ -665,7 +1233,7 @@ function iconImg(name, cls) {
   const src = HERO_ICONS[name];
   if (src) return `<img src="${src}" alt="${name}" class="${cls||''}">`;
   const initials = name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase();
-  return `<div class="icon-fallback ${cls||''}" title="${name} (no icon yet)">${initials}</div>`;
+  return `<div class="icon-fallback ${cls||''}" title="${t('noIcon', {name})}">${initials}</div>`;
 }
 
 function buildPickerGrid() {
@@ -702,12 +1270,12 @@ function render() {
 
   selectedTray.innerHTML = '';
   if (selected.length === 0) {
-    selectedTray.innerHTML = '<span class="tray-empty-hint">No titans selected yet &mdash; tap the roster below</span>';
+    selectedTray.innerHTML = `<span class="tray-empty-hint">${t('emptyTray')}</span>`;
   } else {
     selected.forEach(hero => {
       const slot = document.createElement('div');
       slot.className = 'tray-slot filled';
-      slot.title = 'Remove ' + hero;
+      slot.title = t('remove', {name: hero});
       slot.innerHTML = iconImg(hero);
       slot.addEventListener('click', () => toggleHero(hero));
       selectedTray.appendChild(slot);
@@ -719,7 +1287,7 @@ function render() {
     }
   }
 
-  pickerLabel.textContent = `Pick up to 5 titans (${selected.length}/5 selected)`;
+  pickerLabel.textContent = t('pick', {n: selected.length});
   clearBtn.style.display = selected.length ? 'inline-block' : 'none';
 
   renderResults();
@@ -750,34 +1318,34 @@ function statsBlockHtml(m) {
   const rows = [];
 
   if (m.source_format === 'discord_bot') {
-    rows.push(`<span class="stat-label">Sample size</span><span class="stat-val">${m.win_count}/${m.total_count} wins (${m.win_ratio}%)</span>`);
+    rows.push(`<span class="stat-label">${t('sampleSize')}</span><span class="stat-val">${t('winsRatio', {w: m.win_count, t: m.total_count, p: m.win_ratio})}</span>`);
   } else {
-    rows.push(`<span class="stat-label">Sample size</span><span class="stat-val">1 logged win</span>`);
+    rows.push(`<span class="stat-label">${t('sampleSize')}</span><span class="stat-val">${t('oneLoggedWin')}</span>`);
   }
 
   if (m.median_win_power_diff !== null && m.median_win_power_diff !== undefined) {
-    const label = m.source_format === 'discord_bot' ? 'Median power diff (wins)' : 'Power diff';
+    const label = m.source_format === 'discord_bot' ? t('medianDiffWins') : t('powerDiff');
     const cls = m.median_win_power_diff >= 0 ? 'diff-pos' : 'diff-neg';
     rows.push(`<span class="stat-label">${label}</span><span class="stat-val ${cls}">${formatSignedPower(m.median_win_power_diff)}</span>`);
   }
 
   if (m.median_loss_power_diff !== null && m.median_loss_power_diff !== undefined) {
     const cls = m.median_loss_power_diff >= 0 ? 'diff-pos' : 'diff-neg';
-    rows.push(`<span class="stat-label">Median power diff (losses)</span><span class="stat-val ${cls}">${formatSignedPower(m.median_loss_power_diff)}</span>`);
+    rows.push(`<span class="stat-label">${t('medianDiffLosses')}</span><span class="stat-val ${cls}">${formatSignedPower(m.median_loss_power_diff)}</span>`);
   }
 
   if (m.defense_power_low !== null && m.defense_power_low !== undefined) {
     const range = m.defense_power_low === m.defense_power_high
       ? formatPower(m.defense_power_low)
       : `${formatPower(m.defense_power_low)}\u2013${formatPower(m.defense_power_high)}`;
-    rows.push(`<span class="stat-label">Defense power</span><span class="stat-val">${range}</span>`);
+    rows.push(`<span class="stat-label">${t('defensePower')}</span><span class="stat-val">${range}</span>`);
   }
 
   return `<div class="stats-block">${rows.join('')}</div>`;
 }
 
 function sourceBadgeHtml(m) {
-  return `<span class="source-badge ${m.source_format === 'discord_bot' ? 'community' : 'logged'}">${m.source_format === 'discord_bot' ? 'Community feedback' : `${m.win_count} logged win${m.win_count === 1 ? '' : 's'}`}</span>`;
+  return `<span class="source-badge ${m.source_format === 'discord_bot' ? 'community' : 'logged'}">${m.source_format === 'discord_bot' ? t('community') : t('loggedWins', {n: m.win_count})}</span>`;
 }
 
 function matchSort(a, b) {
@@ -814,13 +1382,13 @@ function groupByDefense(list) {
 
 function cardHtml(group, kind) {
   const isMulti = group.entries.length > 1;
-  const badgeText = kind === 'exact' ? '&#10003; Exact match' : '&#8776; Close match (4/5)';
+  const badgeText = kind === 'exact' ? t('exactMatch') : t('closeMatch');
 
   let closeNote = '';
   if (kind === 'close') {
     const defenseOnly = group.enemy.find(n => !selectedSet.has(n));
     const yoursOnly = selected.find(n => !group.enemy.includes(n));
-    closeNote = `<div class="close-match-note">Not exact &mdash; 1 titan different. This defense runs <b>${defenseOnly}</b> where you have <b>${yoursOnly}</b> selected.</div>`;
+    closeNote = `<div class="close-match-note">${t('closeNote', {def: defenseOnly, yours: yoursOnly})}</div>`;
   }
 
   if (!isMulti) {
@@ -832,20 +1400,20 @@ function cardHtml(group, kind) {
           ${sourceBadgeHtml(m)}
         </div>
         ${closeNote}
-        <div class="side-label enemy">Titan Defense</div>
+        <div class="side-label enemy">${t('titanDefense')}</div>
         ${teamRowHtml(m.enemy, 'enemy', m.enemy_power)}
-        <div class="vs-divider">beaten by</div>
-        <div class="side-label mine">Winning Attack</div>
+        <div class="vs-divider">${t('beatenBy')}</div>
+        <div class="side-label mine">${t('winningAttack')}</div>
         ${teamRowHtml(m.mine, 'mine', m.mine_power)}
         ${statsBlockHtml(m)}
-        <div class="power-caveat">Power diff is how far above/below the defense's total power the attackers were &mdash; positive means stronger. Treat this as a lead, not a guarantee, especially on a small sample size.</div>
+        <div class="power-caveat">${t('caveatSingle')}</div>
       </div>
     `;
   }
 
   const attacks = group.entries.map((m, i) => `
     <div class="attack-block">
-      <div class="badge-row">${sourceBadgeHtml(m)}<span class="capture-rank">#${i + 1}${i === 0 ? (sortMode === 'recent' ? ' &middot; most recent' : ' &middot; strongest defense') : ''}</span></div>
+      <div class="badge-row">${sourceBadgeHtml(m)}<span class="capture-rank">#${i + 1}${i === 0 ? ' &middot; ' + (sortMode === 'recent' ? t('rankRecent') : t('rankStrongest')) : ''}</span></div>
       ${teamRowHtml(m.mine, 'mine', m.mine_power)}
       ${statsBlockHtml(m)}
     </div>
@@ -857,12 +1425,12 @@ function cardHtml(group, kind) {
         <span class="match-badge ${kind}">${badgeText}</span>
       </div>
       ${closeNote}
-      <div class="side-label enemy">Titan Defense</div>
+      <div class="side-label enemy">${t('titanDefense')}</div>
       ${teamRowHtml(group.enemy, 'enemy')}
-      <div class="vs-divider">beaten by</div>
-      <div class="side-label mine">Winning Attacks<span class="winning-attacks-count">(${group.entries.length} results &mdash; ${sortMode === 'recent' ? 'most recent first' : 'strongest defense first'})</span></div>
+      <div class="vs-divider">${t('beatenBy')}</div>
+      <div class="side-label mine">${t('winningAttacks')}<span class="winning-attacks-count">(${t('resultsCount', {n: group.entries.length})} &mdash; ${sortMode === 'recent' ? t('recentFirst') : t('strongestFirst')})</span></div>
       ${attacks}
-      <div class="power-caveat">Power diff is how far above/below that encounter's defense power the attackers were &mdash; positive means stronger. Treat this as a lead, not a guarantee, especially on a small sample size.</div>
+      <div class="power-caveat">${t('caveatMulti')}</div>
     </div>
   `;
 }
@@ -873,10 +1441,10 @@ function sortBarEl() {
   const bar = document.createElement('div');
   bar.className = 'filter-bar';
   bar.innerHTML = `
-    <span class="filter-label">Sort:</span>
-    <button class="filter-btn all ${sortMode === 'strongest' ? 'active' : ''}" data-sort="strongest">Strongest defense</button>
-    <button class="filter-btn all ${sortMode === 'recent' ? 'active' : ''}" data-sort="recent">Most recent</button>
-    <span class="filter-label sort-note">${sortMode === 'recent' ? 'Newest logged win first &mdash; useful after balance changes' : 'Highest total defense power first'}</span>
+    <span class="filter-label">${t('sortLabel')}</span>
+    <button class="filter-btn all ${sortMode === 'strongest' ? 'active' : ''}" data-sort="strongest">${t('sortStrongest')}</button>
+    <button class="filter-btn all ${sortMode === 'recent' ? 'active' : ''}" data-sort="recent">${t('sortRecent')}</button>
+    <span class="filter-label sort-note">${sortMode === 'recent' ? t('noteRecent') : t('noteStrongest')}</span>
   `;
   bar.querySelectorAll('[data-sort]').forEach(btn => {
     btn.addEventListener('click', () => { sortMode = btn.dataset.sort; renderResults(); });
@@ -894,7 +1462,7 @@ function renderResults() {
   if (selected.length < 5) {
     const div = document.createElement('div');
     div.className = 'empty-state';
-    div.textContent = `Pick ${5 - selected.length} more titan${5 - selected.length === 1 ? '' : 's'} to check for an exact match.`;
+    div.textContent = t('pickMore', {n: 5 - selected.length});
     results.appendChild(div);
     return;
   }
@@ -914,10 +1482,10 @@ function renderResults() {
       const bar = document.createElement('div');
       bar.className = 'filter-bar';
       bar.innerHTML = `
-        <span class="filter-label">Show:</span>
-        <button class="filter-btn logged ${sourceFilter === 'victory_stats' ? 'active' : ''}" data-filter="victory_stats">Logged wins (${loggedCount})</button>
-        <button class="filter-btn community ${sourceFilter === 'discord_bot' ? 'active' : ''}" data-filter="discord_bot">Community feedback (${communityCount})</button>
-        <button class="filter-btn all ${sourceFilter === 'all' ? 'active' : ''}" data-filter="all">All (${exact.length})</button>
+        <span class="filter-label">${t('showLabel')}</span>
+        <button class="filter-btn logged ${sourceFilter === 'victory_stats' ? 'active' : ''}" data-filter="victory_stats">${t('filterLogged', {n: loggedCount})}</button>
+        <button class="filter-btn community ${sourceFilter === 'discord_bot' ? 'active' : ''}" data-filter="discord_bot">${t('filterCommunity', {n: communityCount})}</button>
+        <button class="filter-btn all ${sourceFilter === 'all' ? 'active' : ''}" data-filter="all">${t('filterAll', {n: exact.length})}</button>
       `;
       bar.querySelectorAll('.filter-btn').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -952,7 +1520,7 @@ function renderResults() {
   if (close.length > 0) {
     const label = document.createElement('div');
     label.className = 'close-section-label';
-    label.textContent = "No exact match logged yet. Here's the closest thing we've got — defenses that match 4 of your 5 selected titans:";
+    label.textContent = t('closeSection');
     results.appendChild(label);
     if (close.length > 1) results.appendChild(sortBarEl());
 
@@ -964,10 +1532,12 @@ function renderResults() {
 
   const div = document.createElement('div');
   div.className = 'empty-state';
-  div.textContent = "No logged win for this exact lineup yet. Send Claude the screenshot once you win, and it'll get added.";
+  div.textContent = t('noWin');
   results.appendChild(div);
 }
 
+setupLangSelect();
+applyStaticText();
 buildPickerGrid();
 render();
 </script>
